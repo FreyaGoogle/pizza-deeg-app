@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Deeg Planner — Houtoven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="header-flame">🔥</div>
+      <div class="header-text">
+        <h1 class="header-title">Pizza Deeg</h1>
+        <span class="header-sub">Houtoven Planner</span>
+      </div>
+    </div>
+    <nav class="main-nav" role="navigation">
+      <button class="nav-btn active" data-view="planner" aria-label="Planner">
+        <span class="nav-icon">⏱</span>
+        <span class="nav-label">Planner</span>
+      </button>
+      <button class="nav-btn" data-view="recepten" aria-label="Recepten">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Recepten</span>
+      </button>
+      <button class="nav-btn" data-view="opgeslagen" aria-label="Opgeslagen">
+        <span class="nav-icon">⭐</span>
+        <span class="nav-label">Opgeslagen</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <main class="app-main">
+
+    <!-- ─── PLANNER VIEW ─── -->
+    <section id="view-planner" class="view active" role="main">
+      <div class="planner-hero">
+        <h2 class="hero-title">Wanneer wil je pizza eten?</h2>
+        <p class="hero-sub">Kies een moment en zie welke deegsoorten passen bij jouw tijd — inclusief een stap-voor-stap tijdlijn.</p>
+
+        <div class="planner-controls">
+          <div class="controls-row">
+            <div class="control-field">
+              <label for="eating-datetime" class="control-label">Datum & tijd</label>
+              <input type="datetime-local" id="eating-datetime" class="datetime-input">
+            </div>
+            <div class="control-field">
+              <label class="control-label">Aantal pizza's</label>
+              <div class="counter-control">
+                <button class="counter-btn" id="count-minus" aria-label="Minder pizza's">−</button>
+                <span id="count-value" class="counter-value">4</span>
+                <button class="counter-btn" id="count-plus" aria-label="Meer pizza's">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-times">
+            <span class="quick-label">Snel kiezen:</span>
+            <div class="quick-btns">
+              <button class="quick-btn" data-hours="2">Over 2 uur</button>
+              <button class="quick-btn" data-hours="4">Over 4 uur</button>
+              <button class="quick-btn" data-preset="tonight">Vanavond 18:00</button>
+              <button class="quick-btn" data-preset="tomorrow-noon">Morgen 12:00</button>
+              <button class="quick-btn" data-preset="tomorrow-evening">Morgenavond 18:00</button>
+              <button class="quick-btn" data-preset="day-after">Overmorgen 18:00</button>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-search" id="planner-search-btn">
+            <span>🍕</span> Zoek passende recepten
+          </button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="planner-results" class="planner-results hidden">
+        <div class="results-header">
+          <h3 id="results-title" class="results-title"></h3>
+          <p id="results-subtitle" class="results-subtitle"></p>
+        </div>
+
+        <div id="planner-matched" class="results-section">
+          <h4 class="results-section-title results-match">✓ Past precies</h4>
+          <div id="matched-recipes-grid" class="recipe-grid"></div>
+        </div>
+
+        <div id="planner-possible" class="results-section hidden">
+          <h4 class="results-section-title results-possible">↓ Ook mogelijk (korter dan ideaal)</h4>
+          <div id="possible-recipes-grid" class="recipe-grid"></div>
+        </div>
+
+        <div id="planner-nomatch" class="results-section hidden">
+          <p class="no-match-msg">Geen recepten gevonden voor deze tijd. Kies een langer of korter tijdstip.</p>
+        </div>
+      </div>
+
+      <div id="planner-empty" class="planner-empty">
+        <div class="empty-illustration">🕐</div>
+        <p class="empty-text">Kies een tijdstip of klik op een snelkeuze<br>om passende recepten te zien</p>
+      </div>
+    </section>
+
+    <!-- ─── RECEPTEN VIEW ─── -->
+    <section id="view-recepten" class="view hidden">
+      <div class="view-header">
+        <h2 class="view-title">Alle Recepten</h2>
+        <p class="view-sub">6 recepten voor de houtoven — van 2 uur tot 72 uur rijstijd</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-row">
+          <span class="filter-label">Rijstijd:</span>
+          <div class="filter-group" id="filter-category">
+            <button class="filter-btn active" data-filter="category" data-value="">Alle</button>
+            <button class="filter-btn" data-filter="category" data-value="snel">⚡ Snel</button>
+            <button class="filter-btn" data-filter="category" data-value="dezelfde_dag">☀️ Dezelfde dag</button>
+            <button class="filter-btn" data-filter="category" data-value="nacht">🌙 Overnight</button>
+            <button class="filter-btn" data-filter="category" data-value="lang">⭐ Lang</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Meel:</span>
+          <div class="filter-group filter-group-scroll" id="filter-flour">
+            <button class="filter-btn active" data-filter="flour" data-value="">Alle</button>
+            <button class="filter-btn" data-filter="flour" data-value="tipo_00_napoletana">🇮🇹 Napoletana</button>
+            <button class="filter-btn" data-filter="flour" data-value="tipo_00_manitoba">💪 Manitoba</button>
+            <button class="filter-btn" data-filter="flour" data-value="tipo_00_regular">🌾 Tipo 00</button>
+            <button class="filter-btn" data-filter="flour" data-value="tipo_0">🍕 Tipo 0</button>
+            <button class="filter-btn" data-filter="flour" data-value="semolina">✨ Semolina</button>
+            <button class="filter-btn" data-filter="flour" data-value="bloem">🛒 Patentbloem</button>
+            <button class="filter-btn" data-filter="flour" data-value="broodbloem">🍞 Broodbloem</button>
+            <button class="filter-btn" data-filter="flour" data-value="spelt">🌿 Spelt</button>
+            <button class="filter-btn" data-filter="flour" data-value="volkoren">🌾 Volkoren</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meel Gids -->
+      <div class="flour-guide">
+        <button class="flour-guide-toggle" id="flour-guide-toggle" aria-expanded="false">
+          <span class="flour-guide-toggle-icon">📚</span>
+          <span>Welk meel kies ik? — Meel uitleg & vergelijking</span>
+          <span class="flour-guide-chevron">▼</span>
+        </button>
+        <div id="flour-guide-content" class="flour-guide-content hidden">
+          <div class="flour-guide-intro">
+            <p>De W-waarde geeft de kracht van het meel aan. Hoe hoger, hoe sterker het gluten en hoe langer het deeg kan rijzen. Het eiwitgehalte werkt hetzelfde: meer eiwit = sterker deeg = geschikt voor langere rijstijden.</p>
+          </div>
+          <div id="flour-cards-grid" class="flour-cards-grid">
+            <!-- Gevuld door JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <div id="all-recipes-grid" class="recipe-grid"></div>
+    </section>
+
+    <!-- ─── OPGESLAGEN VIEW ─── -->
+    <section id="view-opgeslagen" class="view hidden">
+      <div class="view-header">
+        <h2 class="view-title">Opgeslagen Recepten</h2>
+        <p class="view-sub">Jouw favorieten en eigen recepten</p>
+      </div>
+
+      <div class="saved-toolbar">
+        <button class="btn-primary" id="add-custom-btn">
+          <span>+</span> Eigen recept toevoegen
+        </button>
+      </div>
+
+      <div id="saved-content">
+        <div id="favorites-section" class="saved-section hidden">
+          <h3 class="saved-section-title">⭐ Favorieten</h3>
+          <div id="favorites-grid" class="recipe-grid"></div>
+        </div>
+        <div id="custom-section" class="saved-section hidden">
+          <h3 class="saved-section-title">📝 Eigen recepten</h3>
+          <div id="custom-recipes-grid" class="recipe-grid"></div>
+        </div>
+      </div>
+
+      <div id="saved-empty" class="planner-empty">
+        <div class="empty-illustration">📖</div>
+        <p class="empty-text">Nog niets opgeslagen.<br>Sla recepten op via ⭐ bij elk recept, of voeg je eigen recept toe.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════ RECIPE DETAIL OVERLAY ═══════════════ -->
+  <div id="recipe-detail" class="detail-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detail-recipe-name">
+    <div class="detail-panel">
+      <div class="detail-topbar">
+        <button class="detail-back-btn" id="detail-close">
+          ← Terug
+        </button>
+        <div class="detail-topbar-actions">
+          <button class="detail-fav-btn" id="detail-fav-btn" aria-label="Opslaan als favoriet">⭐</button>
+        </div>
+      </div>
+      <div id="detail-content" class="detail-content">
+        <!-- Gevuld door JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CUSTOM RECIPE MODAL ═══════════════ -->
+  <div id="custom-recipe-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Eigen Recept Toevoegen</h3>
+        <button class="modal-close-btn" id="modal-close" aria-label="Sluiten">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="custom-recipe-form" novalidate>
+          <div class="form-grid">
+
+            <div class="form-section-label">Basis informatie</div>
+
+            <div class="form-field">
+              <label for="cr-name">Naam *</label>
+              <input type="text" id="cr-name" required placeholder="Bijv. Oma's pizzadeeg">
+            </div>
+            <div class="form-field">
+              <label for="cr-subtitle">Ondertitel</label>
+              <input type="text" id="cr-subtitle" placeholder="Bijv. 12 uur, met olijfolie">
+            </div>
+
+            <div class="form-field form-wide">
+              <label for="cr-description">Beschrijving</label>
+              <textarea id="cr-description" rows="2" placeholder="Wat is er bijzonder aan dit deeg?"></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="cr-flour-type">Meelsoort</label>
+              <select id="cr-flour-type">
+                <optgroup label="🇮🇹 Italiaans">
+                  <option value="tipo_00_napoletana">Napoletana 00 (W260–280)</option>
+                  <option value="tipo_00_manitoba">Manitoba / Tipo 00 Forte (W350–400+)</option>
+                  <option value="tipo_00_regular">Tipo 00 Standaard (W180–240)</option>
+                  <option value="tipo_0">Tipo 0 (W240–280)</option>
+                  <option value="semolina">Semolina / Durumtarwe</option>
+                </optgroup>
+                <optgroup label="🇳🇱 Nederlands">
+                  <option value="bloem">Tarwebloem / Patentbloem</option>
+                  <option value="broodbloem">Broodbloem (W250–320)</option>
+                </optgroup>
+                <optgroup label="🌿 Alternatief">
+                  <option value="spelt">Speltbloem</option>
+                  <option value="volkoren">Volkoren Tarwebloem</option>
+                </optgroup>
+                <optgroup label="🔀 Overig">
+                  <option value="blend">Meelblend / Mix</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cr-category">Categorie</label>
+              <select id="cr-category">
+                <option value="snel">Snel (0–4 uur)</option>
+                <option value="dezelfde_dag">Dezelfde dag (4–12 uur)</option>
+                <option value="nacht" selected>Overnight (12–28 uur)</option>
+                <option value="lang">Lang (48–72+ uur)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="cr-min-hours">Min. rijstijd (uren)</label>
+              <input type="number" id="cr-min-hours" min="1" max="120" value="12">
+            </div>
+            <div class="form-field">
+              <label for="cr-max-hours">Max. rijstijd (uren)</label>
+              <input type="number" id="cr-max-hours" min="1" max="120" value="18">
+            </div>
+            <div class="form-field">
+              <label for="cr-hydration">Hydratatie (%)</label>
+              <input type="number" id="cr-hydration" min="50" max="90" value="65">
+            </div>
+            <div class="form-field">
+              <label for="cr-difficulty">Moeilijkheid</label>
+              <select id="cr-difficulty">
+                <option value="1">Makkelijk</option>
+                <option value="2" selected>Gemiddeld</option>
+                <option value="3">Gevorderd</option>
+              </select>
+            </div>
+
+            <div class="form-section-label">Ingrediënten <span class="form-section-note">(voor het basisrecept)</span></div>
+
+            <div class="form-field">
+              <label for="cr-servings">Aantal pizza's</label>
+              <input type="number" id="cr-servings" min="1" max="20" value="4">
+            </div>
+            <div class="form-field">
+              <label for="cr-flour-grams">Bloem (g)</label>
+              <input type="number" id="cr-flour-grams" min="100" value="640">
+            </div>
+            <div class="form-field">
+              <label for="cr-water">Water (g)</label>
+              <input type="number" id="cr-water" min="50" value="416">
+            </div>
+            <div class="form-field">
+              <label for="cr-salt">Zout (g)</label>
+              <input type="number" id="cr-salt" min="1" value="18">
+            </div>
+            <div class="form-field">
+              <label for="cr-dry-yeast">Droge gist (g)</label>
+              <input type="number" id="cr-dry-yeast" min="0" step="0.1" value="1">
+            </div>
+            <div class="form-field">
+              <label for="cr-fresh-yeast">Verse gist (g)</label>
+              <input type="number" id="cr-fresh-yeast" min="0" step="0.1" value="3">
+            </div>
+
+            <div class="form-section-label">Houtoven</div>
+
+            <div class="form-field">
+              <label for="cr-oven-temp">Temperatuur</label>
+              <input type="text" id="cr-oven-temp" placeholder="Bijv. 420–460°C">
+            </div>
+            <div class="form-field">
+              <label for="cr-baking-time">Baktijd</label>
+              <input type="text" id="cr-baking-time" placeholder="Bijv. 75–90 seconden">
+            </div>
+
+            <div class="form-section-label">Werkwijze & notities</div>
+
+            <div class="form-field form-wide">
+              <label for="cr-method">Werkwijze (stap voor stap) *</label>
+              <textarea id="cr-method" rows="7" required placeholder="Beschrijf de stappen: meng ingrediënten, kneed het deeg, laat rijzen, maak bollen, bak in de houtoven..."></textarea>
+            </div>
+
+            <div class="form-field form-wide">
+              <label for="cr-notes">Extra notities & tips</label>
+              <textarea id="cr-notes" rows="3" placeholder="Persoonlijke tips, variaties, aanpassingen, ervaringen..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="modal-cancel">Annuleren</button>
+            <button type="submit" class="btn-primary">💾 Recept Opslaan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="recipes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
